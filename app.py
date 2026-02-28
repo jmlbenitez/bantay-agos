@@ -374,8 +374,14 @@ with st.sidebar:
     st.divider()
 
     # API key
-    api_key = st.text_input("Anthropic API Key", type="password", placeholder="sk-ant-...",
-                            help="For live AI briefings. Leave blank for rule-based fallback.")
+    # API key: read from Streamlit Secrets first, fallback to manual input
+    secrets_key = st.secrets.get("ANTHROPIC_API_KEY", "") if hasattr(st, "secrets") else ""
+    if secrets_key:
+        api_key = secrets_key
+        st.success("API key loaded", icon="✅")
+    else:
+        api_key = st.text_input("Anthropic API Key", type="password", placeholder="sk-ant-...",
+                                help="For live AI briefings. Leave blank for rule-based fallback.")
     st.divider()
 
     # Dashboard filters
